@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOTOS TOP | Pasión y Adrenalina</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Stripe JS para Pasarela de Pago -->
+    <script src="https://js.stripe.com/v3/"></script>
+    
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    
+    <!-- FontAwesome para Íconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:ital,wght@0,400;0,700;1,700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        motos: {
+                            dark: 'var(--bg-color)',
+                            card: 'var(--card-color)',
+                            text: 'var(--text-color)',
+                            muted: 'var(--muted-color)',
+                            border: 'var(--border-color)',
+                            accent: '#ff4500', /* Naranja Racing */
+                            accentHover: '#e03e00'
+                        }
+                    },
+                    fontFamily: {
+                        oswald: ['Oswald', 'sans-serif'],
+                        roboto: ['Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --card-color: #f9fafb;
+            --text-color: #111827;
+            --muted-color: #6b7280;
+            --border-color: #e5e7eb;
+        }
+        
+        .dark {
+            --bg-color: #0f0f0f;
+            --card-color: #1a1a1a;
+            --text-color: #ffffff;
+            --muted-color: #9ca3af;
+            --border-color: #333333;
+        }
+
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden; 
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: #ff4500; border-radius: 4px; }
+        
+        .swiper-hero { width: 100%; height: 75vh; min-height: 500px; }
+        .swiper-slide { position: relative; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; }
+        .swiper-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(15,15,15,0.9) 0%, rgba(15,15,15,0.4) 100%); }
+        
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .pop-anim { animation: pop 0.3s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+        .nav-dropdown { display: none; position: absolute; top: 100%; left: 0; background-color: #111; min-width: 200px; z-index: 50; border-top: 2px solid #ff4500; padding: 10px 0; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .group:hover .nav-dropdown { display: block; animation: fadeIn 0.2s ease-out; }
+        .nav-link { position: relative; }
+        .nav-link::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background-color: #ff4500; transition: width 0.3s ease; }
+        .group:hover .nav-link::after { width: 100%; }
+        
+        #custom-alert { position: fixed; top: 20px; right: 20px; z-index: 9999; transform: translateX(150%); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-width: 90vw; }
+        #custom-alert.show { transform: translateX(0); }
+        
+        #card-element { padding: 14px 16px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; }
+        .StripeElement--focus { border-color: #ff4500; box-shadow: 0 0 0 1px #ff4500; }
+        
+        .typing-dot { width: 6px; height: 6px; background: currentColor; border-radius: 50%; display: inline-block; animation: typing 1.4s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.6; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+        .contact-card { background: var(--card-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; transition: all 0.3s ease; }
+        @media (min-width: 768px) { .contact-card { padding: 32px; } }
+        .contact-card:hover { border-color: var(--motos-accent); transform: translateY(-5px); }
+        .contact-icon { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #ff4500, #ff6b2e); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 16px; color: white; }
+        
+        .payment-method { padding: 12px; border: 2px solid var(--border-color); border-radius: 8px; background: var(--bg-color); cursor: pointer; transition: all 0.3s ease; text-align: center; font-weight: 600; }
+        .payment-method:hover, .payment-method.active { border-color: #ff4500; background: rgba(255, 69, 0, 0.1); }
+        
+        .line-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; line-clamp: 3; -webkit-line-clamp: 3; }
+        
+        .footer-link { color: #9ca3af; transition: color 0.3s ease; }
+        .footer-link:hover { color: #f97316; }
+
+        /* Estilos para el Switch (Toggle) en la vista de tiendas */
+        .toggle-checkbox:checked { right: 0; border-color: #68D391; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #68D391; }
+        .toggle-checkbox:checked + .toggle-label:after { transform: translateX(100%); }
+        .toggle-label { width: 40px; height: 20px; background-color: #ccc; border-radius: 9999px; position: relative; cursor: pointer; transition: background-color .3s; }
+        .toggle-label:after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background-color: white; border-radius: 50%; transition: transform .3s; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        
+        /* Ocultar barra de scroll en lista de tiendas pero permitir scroll */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="font-roboto antialiased selection:bg-motos-accent selection:text-white pt-16 md:pt-28 relative">
+
+    <!-- HEADER RESPONSIVE -->
+    <header class="fixed top-0 w-full z-50 bg-[#111] text-white shadow-xl">
+        <div class="border-b border-gray-800 relative">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    
+                    <div class="flex items-center gap-4">
+                        <button onclick="toggleMobileMenu()" class="md:hidden text-2xl hover:text-motos-accent transition p-1">
+                            <i class="fa-solid fa-bars"></i>
+                        </button>
+                        <div class="cursor-pointer hover:text-motos-accent transition">
+                            <i class="fa-solid fa-magnifying-glass text-xl"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 flex justify-center cursor-pointer" onclick="navigate('home')">
+                        <h1 class="font-oswald italic text-2xl md:text-3xl font-bold tracking-wider flex items-center gap-2">
+                            MOTOS TOP <i class="fa-solid fa-shield-halved md:text-2xl"></i>
+                        </h1>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 sm:gap-6 text-sm font-bold">
+                        <div class="hidden sm:flex items-center gap-2 cursor-pointer hover:text-motos-accent transition">
+                            Colombia | COP $ <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
+                        <button onclick="toggleTheme()" class="hover:text-motos-accent transition text-xl" title="Modo Claro/Oscuro">
+                            <i class="fa-solid fa-circle-half-stroke"></i>
+                        </button>
+                        <a href="#" class="hidden sm:block hover:text-motos-accent transition text-xl">
+                            <i class="fa-regular fa-user"></i>
+                        </a>
+                        <button onclick="navigate('cart')" class="relative hover:text-motos-accent transition text-xl p-1">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                            <span id="cart-count" class="absolute -top-1 -right-1 bg-motos-accent text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="mobile-menu" class="hidden md:hidden bg-[#111] border-b border-motos-accent absolute w-full left-0 top-full flex flex-col font-oswald text-lg tracking-wider uppercase">
+                <a href="#" onclick="navigate('home'); toggleMobileMenu()" class="block px-6 py-4 border-b border-gray-800 hover:text-motos-accent hover:bg-gray-900 transition">Inicio</a>
+                <a href="#" onclick="navigate('catalog'); toggleMobileMenu()" class="block px-6 py-4 border-b border-gray-800 hover:text-motos-accent hover:bg-gray-900 transition">Catálogo General</a>
+                <a href="#" onclick="navigate('catalog', 'Casco'); toggleMobileMenu()" class="block px-6 py-4 border-b border-gray-800 hover:text-motos-accent hover:bg-gray-900 transition"><i class="fa-solid fa-helmet-safety mr-2 text-motos-accent"></i> Cascos</a>
+                <a href="#" onclick="navigate('catalog', 'Repuesto'); toggleMobileMenu()" class="block px-6 py-4 border-b border-gray-800 hover:text-motos-accent hover:bg-gray-900 transition"><i class="fa-solid fa-gears mr-2 text-motos-accent"></i> Repuestos</a>
+                <a href="#" onclick="navigate('catalog', 'Accesorio'); toggleMobileMenu()" class="block px-6 py-4 border-b border-gray-800 hover:text-motos-accent hover:bg-gray-900 transition"><i class="fa-solid fa-motorcycle mr-2 text-motos-accent"></i> Accesorios</a>
+                <a href="#" onclick="navigate('stores'); toggleMobileMenu()" class="block px-6 py-4 border-b border-gray-800 hover:text-motos-accent hover:bg-gray-900 transition"><i class="fa-solid fa-location-dot mr-2 text-motos-accent"></i> Ubicación</a>
+                <a href="#" onclick="navigate('about'); toggleMobileMenu()" class="block px-6 py-4 border-b border-gray-800 hover:text-motos-accent hover:bg-gray-900 transition">Nosotros</a>
+                <a href="#" onclick="navigate('contact'); toggleMobileMenu()" class="block px-6 py-4 hover:text-motos-accent hover:bg-gray-900 transition">Contacto</a>
+            </div>
+        </div>
+
+        <div class="hidden md:block bg-[#111]">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-center space-x-8 py-3 text-sm font-bold tracking-wide">
+                    <a href="#" onclick="navigate('about')" class="hover:text-motos-accent transition">Nosotros</a>
+                    
+                    <div class="group relative cursor-pointer pb-2">
+                        <span class="nav-link flex items-center gap-1" onclick="navigate('catalog', 'Indumentaria')">Indumentaria Top <i class="fa-solid fa-chevron-down text-[10px]"></i></span>
+                        <div class="nav-dropdown">
+                            <a href="#" onclick="navigate('catalog', 'Indumentaria')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Indumentaria General</a>
+                            <a href="#" onclick="navigate('catalog', 'Indumentaria')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Impermeables</a>
+                            <a href="#" onclick="navigate('catalog', 'Indumentaria')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Chaquetas</a>
+                            <a href="#" onclick="navigate('catalog', 'Indumentaria')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Guantes</a>
+                        </div>
+                    </div>
+
+                    <div class="group relative cursor-pointer pb-2">
+                        <span class="nav-link flex items-center gap-1" onclick="navigate('catalog', 'Casco')">Cascos <i class="fa-solid fa-chevron-down text-[10px]"></i></span>
+                        <div class="nav-dropdown">
+                            <a href="#" onclick="navigate('catalog', 'Casco')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Todos los cascos</a>
+                            <a href="#" onclick="navigate('catalog', 'Casco')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Integral</a>
+                            <a href="#" onclick="navigate('catalog', 'Casco')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Abatible</a>
+                            <a href="#" onclick="navigate('catalog', 'Casco')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Abierto</a>
+                            <a href="#" onclick="navigate('catalog', 'Casco')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Cross</a>
+                        </div>
+                    </div>
+
+                    <div class="group relative cursor-pointer pb-2">
+                        <span class="nav-link flex items-center gap-1" onclick="navigate('catalog', 'Repuesto')">Repuestos <i class="fa-solid fa-chevron-down text-[10px]"></i></span>
+                        <div class="nav-dropdown">
+                            <a href="#" onclick="navigate('catalog', 'Repuesto')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Todos los repuestos</a>
+                            <a href="#" onclick="navigate('catalog', 'Repuesto')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Defensas</a>
+                            <a href="#" onclick="navigate('catalog', 'Repuesto')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Maleteros</a>
+                            <a href="#" onclick="navigate('catalog', 'Repuesto')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Parrillas</a>
+                        </div>
+                    </div>
+
+                    <div class="group relative cursor-pointer pb-2">
+                        <span class="nav-link flex items-center gap-1" onclick="navigate('catalog', 'Accesorio')">Accesorios <i class="fa-solid fa-chevron-down text-[10px]"></i></span>
+                        <div class="nav-dropdown">
+                            <a href="#" onclick="navigate('catalog', 'Accesorio')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Todos los accesorios</a>
+                            <a href="#" onclick="navigate('catalog', 'Accesorio')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Llantas</a>
+                            <a href="#" onclick="navigate('catalog', 'Accesorio')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Intercomunicadores</a>
+                            <a href="#" onclick="navigate('catalog', 'Accesorio')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Porta placas</a>
+                        </div>
+                    </div>
+
+                    <div class="group relative cursor-pointer pb-2">
+                        <span class="nav-link flex items-center gap-1" onclick="navigate('catalog', 'Mantenimiento')">Mantenimiento <i class="fa-solid fa-chevron-down text-[10px]"></i></span>
+                        <div class="nav-dropdown">
+                            <a href="#" onclick="navigate('catalog', 'Mantenimiento')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Aceites</a>
+                            <a href="#" onclick="navigate('catalog', 'Mantenimiento')" class="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800">Filtros</a>
+                        </div>
+                    </div>
+
+                    <a href="#" onclick="navigate('stores')" class="hover:text-motos-accent transition flex items-center gap-1"><i class="fa-solid fa-location-dot"></i> Ubicación</a>
+                    <a href="#" onclick="navigate('contact')" class="hover:text-motos-accent transition">Contacto</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Modal de Alerta Custom -->
+    <div id="custom-alert" class="bg-motos-card border-l-4 border-motos-accent shadow-2xl p-4 rounded-lg flex items-center gap-4">
+        <i class="fa-solid fa-circle-check text-green-500 text-2xl" id="alert-icon"></i>
+        <div>
+            <h4 class="font-bold text-motos-text" id="alert-title">Éxito</h4>
+            <p class="text-sm text-motos-muted" id="alert-desc">Operación realizada.</p>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER PARA LAS VISTAS (SPA) -->
+    <main id="app-container">
+        
+        <div id="view-home" class="view-section">
+            <div class="relative">
+                <div class="swiper swiper-hero">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide" style="background-image: url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80');">
+                            <div class="swiper-overlay"></div>
+                            <div class="relative z-10 w-full max-w-7xl mx-auto px-6 text-left">
+                                <span class="bg-motos-accent text-white font-bold px-3 py-1 rounded text-xs sm:text-sm uppercase tracking-widest mb-4 inline-block">Novedad 2026</span>
+                                <h2 class="text-4xl sm:text-5xl md:text-7xl font-oswald font-bold uppercase text-white leading-tight">Colección<br><span class="text-motos-accent">Racing Ultra</span></h2>
+                                <p class="mt-4 text-base sm:text-xl text-gray-300 max-w-lg">Aerodinámica perfecta y materiales ultraligeros. Domina cada curva.</p>
+                                <button onclick="navigate('catalog', 'Casco')" class="mt-8 bg-motos-accent hover:bg-motos-accentHover text-white px-6 sm:px-8 py-3 font-bold uppercase rounded transition-colors shadow-lg w-full sm:w-auto">Ver Colección</button>
+                            </div>
+                        </div>
+                        <div class="swiper-slide" style="background-image: url('https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80');">
+                            <div class="swiper-overlay"></div>
+                            <div class="relative z-10 w-full max-w-7xl mx-auto px-6 text-left">
+                                <span class="bg-red-600 text-white font-bold px-3 py-1 rounded text-xs sm:text-sm uppercase tracking-widest mb-4 inline-block">Liquidación</span>
+                                <h2 class="text-4xl sm:text-5xl md:text-7xl font-oswald font-bold uppercase text-white leading-tight">Hasta -40% en<br><span class="text-red-500">Repuestos</span></h2>
+                                <button onclick="navigate('catalog', 'Repuesto')" class="mt-8 border-2 border-white text-white hover:bg-white hover:text-black px-6 sm:px-8 py-3 font-bold uppercase rounded transition-colors w-full sm:w-auto">Comprar Ahora</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-button-next !text-motos-accent hidden sm:flex"></div>
+                    <div class="swiper-button-prev !text-motos-accent hidden sm:flex"></div>
+                    <div class="swiper-pagination"></div>
+                </div>
+
+                <div class="relative md:absolute md:bottom-0 md:left-1/2 md:transform md:-translate-x-1/2 md:translate-y-1/2 z-20 w-full max-w-4xl px-4 mt-[-40px] md:mt-0 pb-10 md:pb-0">
+                    <div class="bg-motos-card border border-motos-border rounded-xl shadow-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div class="w-full md:flex-1">
+                            <label class="block text-xs font-bold text-motos-muted uppercase mb-1">Marca de Moto</label>
+                            <select class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-2 outline-none focus:border-motos-accent">
+                                <option>Seleccionar...</option>
+                                <option>Yamaha</option>
+                                <option>Honda</option>
+                                <option>Kawasaki</option>
+                            </select>
+                        </div>
+                        <div class="w-full md:flex-1">
+                            <label class="block text-xs font-bold text-motos-muted uppercase mb-1">Modelo</label>
+                            <select class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-2 outline-none focus:border-motos-accent">
+                                <option>Elige un modelo...</option>
+                                <option>MT-09</option>
+                                <option>CBR 600RR</option>
+                            </select>
+                        </div>
+                        <div class="w-full md:flex-1">
+                            <label class="block text-xs font-bold text-motos-muted uppercase mb-1">Año</label>
+                            <select class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-2 outline-none focus:border-motos-accent">
+                                <option>Año...</option>
+                                <option>2024</option>
+                            </select>
+                        </div>
+                        <div class="w-full md:pt-5">
+                            <button onclick="navigate('catalog')" class="w-full md:w-auto bg-motos-accent hover:bg-motos-accentHover text-white px-6 py-2 rounded font-bold uppercase shadow-md transition-colors"><i class="fa-solid fa-magnifying-glass mr-2"></i> Buscar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+                <h3 class="text-center font-oswald text-2xl md:text-3xl font-bold uppercase mb-10">Destacados de la semana</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="featured-grid">
+                    <!-- Se llena con JS -->
+                </div>
+                <div class="text-center mt-8">
+                    <button onclick="navigate('catalog')" class="text-motos-accent font-bold uppercase hover:underline">Ver todo el catálogo <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+            </section>
+
+            <section class="bg-[#050505] py-16 md:py-20 border-y border-gray-800">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 text-center divide-y lg:divide-y-0 lg:divide-x divide-gray-800">
+                        <div class="py-6 lg:py-0 px-4 relative">
+                            <div class="hidden lg:block absolute left-0 top-1/2 transform -translate-y-1/2 w-1 h-16 bg-motos-accent"></div>
+                            <h4 class="text-5xl md:text-6xl font-oswald font-black text-motos-accent mb-2 tracking-tighter">500<span class="text-3xl">+</span></h4>
+                            <p class="text-gray-400 font-bold text-xs tracking-widest uppercase">Motos Disponibles</p>
+                        </div>
+                        <div class="py-6 lg:py-0 px-4 relative">
+                            <div class="hidden lg:block absolute left-0 top-1/2 transform -translate-y-1/2 w-1 h-16 bg-cyan-500"></div>
+                            <h4 class="text-5xl md:text-6xl font-oswald font-black text-motos-accent mb-2 tracking-tighter">1000<span class="text-3xl">+</span></h4>
+                            <p class="text-gray-400 font-bold text-xs tracking-widest uppercase">Piezas en Stock</p>
+                        </div>
+                        <div class="py-6 lg:py-0 px-4 relative">
+                            <div class="hidden lg:block absolute left-0 top-1/2 transform -translate-y-1/2 w-1 h-16 bg-motos-accent"></div>
+                            <h4 class="text-5xl md:text-6xl font-oswald font-black text-motos-accent mb-2 tracking-tighter">15<span class="text-3xl">+</span></h4>
+                            <p class="text-gray-400 font-bold text-xs tracking-widest uppercase">Años de Experiencia</p>
+                        </div>
+                        <div class="py-6 lg:py-0 px-4 relative">
+                            <div class="hidden lg:block absolute left-0 top-1/2 transform -translate-y-1/2 w-1 h-16 bg-motos-accent"></div>
+                            <h4 class="text-5xl md:text-6xl font-oswald font-black text-motos-accent mb-2 tracking-tighter">98<span class="text-3xl">%</span></h4>
+                            <p class="text-gray-400 font-bold text-xs tracking-widest uppercase">Satisfacción Clientes</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="relative bg-gradient-to-b from-[#0f0f0f] to-[#1a1a1a] py-20 md:py-32 border-b border-gray-800">
+                <div class="absolute right-0 top-1/2 transform -translate-y-1/2 w-2 h-32 bg-motos-accent hidden md:block"></div>
+                <div class="max-w-4xl mx-auto px-4 text-center relative z-10">
+                    <h2 class="text-4xl md:text-6xl font-oswald font-bold uppercase text-white mb-6">¿LISTO PARA EL CAMBIO?</h2>
+                    <p class="text-gray-400 text-base md:text-xl mb-12 px-4">Encuentra tu moto de ensueño o mantén tu máquina en perfecto estado. Estamos aquí para ti.</p>
+                    <div class="flex flex-col sm:flex-row justify-center items-center gap-6">
+                        <button onclick="navigate('catalog')" class="w-full sm:w-auto bg-motos-accent hover:bg-motos-accentHover text-white px-10 py-4 font-bold uppercase tracking-wider transition-colors shadow-[0_0_20px_rgba(255,69,0,0.4)] hover:shadow-[0_0_30px_rgba(255,69,0,0.6)]">
+                            Explorar Catálogo
+                        </button>
+                        <button onclick="navigate('contact')" class="w-full sm:w-auto bg-transparent border-2 border-motos-accent text-white hover:bg-motos-accent/10 px-10 py-4 font-bold uppercase tracking-wider transition-colors">
+                            Hablemos
+                        </button>
+                    </div>
+                </div>
+                <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-[150%] md:w-[800px] h-[300px] md:h-[400px] bg-motos-accent/5 blur-[80px] md:blur-[120px] rounded-full pointer-events-none"></div>
+            </section>
+        </div>
+
+        <div id="view-catalog" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <h2 class="text-2xl md:text-3xl font-oswald font-bold uppercase mb-6" id="catalog-title">Catálogo Completo</h2>
+            
+            <div class="flex flex-col lg:flex-row gap-8">
+                <div class="w-full lg:w-64 flex-shrink-0">
+                    <div class="bg-motos-card border border-motos-border p-5 lg:sticky top-24 shadow-sm text-sm">
+                        
+                        <div class="mb-6 border-b border-motos-border pb-4">
+                            <h4 class="font-bold text-motos-text mb-3 uppercase tracking-wider">Categoría</h4>
+                            <div class="space-y-3 lg:space-y-2 text-motos-muted">
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-motos-text"><input type="radio" name="cat" onclick="filterCatalog('Todos', currentBrand)" checked class="accent-motos-accent w-4 h-4"> Todos</label>
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-motos-text"><input type="radio" name="cat" onclick="filterCatalog('Casco', currentBrand)" class="accent-motos-accent w-4 h-4"> Cascos</label>
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-motos-text"><input type="radio" name="cat" onclick="filterCatalog('Indumentaria', currentBrand)" class="accent-motos-accent w-4 h-4"> Indumentaria</label>
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-motos-text"><input type="radio" name="cat" onclick="filterCatalog('Repuesto', currentBrand)" class="accent-motos-accent w-4 h-4"> Repuestos</label>
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-motos-text"><input type="radio" name="cat" onclick="filterCatalog('Accesorio', currentBrand)" class="accent-motos-accent w-4 h-4"> Accesorios</label>
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-motos-text"><input type="radio" name="cat" onclick="filterCatalog('Mantenimiento', currentBrand)" class="accent-motos-accent w-4 h-4"> Mantenimiento</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-6 border-b border-motos-border pb-4">
+                            <h4 class="font-bold text-motos-text mb-3 uppercase tracking-wider">Marcas</h4>
+                            <div class="flex flex-wrap gap-2" id="brand-filters">
+                                <!-- Generado por JS -->
+                            </div>
+                        </div>
+
+                        <div class="mb-6 border-b border-motos-border pb-4">
+                            <h4 class="font-bold text-motos-text mb-3 uppercase tracking-wider">Precio</h4>
+                            <div class="flex items-center gap-2">
+                                <input type="number" placeholder="Min" class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-2 text-center">
+                                <span>-</span>
+                                <input type="number" placeholder="Max" class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-2 text-center">
+                            </div>
+                            <button class="w-full mt-3 bg-motos-bg border border-motos-border text-motos-text font-bold text-xs py-2 hover:bg-motos-border transition">APLICAR</button>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-bold text-motos-text mb-3 uppercase tracking-wider">Estado</h4>
+                            <div class="space-y-3 lg:space-y-2 text-motos-muted">
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked class="accent-motos-accent rounded w-4 h-4"> En stock (16)</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-motos-accent rounded w-4 h-4"> Oferta flash (15)</label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="flex-1">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 bg-motos-card border border-motos-border p-3">
+                        <p class="text-sm font-bold text-motos-text">MOSTRANDO <span id="product-count" class="text-motos-accent">0</span> RESULTADOS</p>
+                        <select class="w-full sm:w-auto bg-motos-bg border border-motos-border text-sm p-2 outline-none">
+                            <option>ORDEN: RELEVANCIA</option>
+                            <option>PRECIO MÁS BAJO</option>
+                            <option>PRECIO MÁS ALTO</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex flex-col gap-4" id="massive-grid">
+                        <!-- Inyectado por JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-stores" class="view-section hidden">
+            <!-- Barra superior estilo Motocard -->
+            <div class="bg-gray-200 dark:bg-[#1a1a1a] border-b border-gray-300 dark:border-gray-800 flex flex-col md:flex-row shadow-sm">
+                <button class="flex-1 py-4 text-center font-bold text-sm tracking-wider hover:bg-gray-300 dark:hover:bg-gray-800 transition-colors text-black dark:text-white flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-crosshairs"></i> LOCALIZARME
+                </button>
+                <div class="w-full md:w-px bg-gray-300 dark:bg-gray-800 h-px md:h-auto"></div>
+                <button class="flex-1 py-4 text-center font-bold text-sm tracking-wider bg-black text-white hover:bg-gray-900 transition-colors flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> FILTROS
+                </button>
+            </div>
+
+            <div class="max-w-[1600px] mx-auto bg-white dark:bg-motos-dark relative overflow-hidden flex flex-col md:flex-row min-h-[calc(100vh-130px)]">
+                
+                <!-- Badge lateral flotante rojo -->
+                <div class="hidden lg:block absolute right-0 top-1/3 z-10 bg-red-600 text-white font-bold text-xs py-2 px-6 rounded-l-md shadow-xl" style="writing-mode: vertical-rl; transform: rotate(180deg);">
+                    HASTA UN -40%
+                </div>
+
+                <!-- Lista Izquierda -->
+                <div class="w-full md:w-[40%] lg:w-[35%] bg-white dark:bg-[#0f0f0f] border-r border-gray-200 dark:border-gray-800 flex flex-col h-[50vh] md:h-auto order-2 md:order-1">
+                    
+                    <!-- Toggle Switch -->
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-800 flex items-center gap-3">
+                        <div class="relative inline-block w-10 align-middle select-none transition duration-200 ease-in">
+                            <input type="checkbox" name="toggle" id="toggle" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer z-10"/>
+                            <label for="toggle" class="toggle-label block overflow-hidden h-5 rounded-full bg-gray-300 cursor-pointer"></label>
+                        </div>
+                        <span class="text-sm font-bold text-gray-700 dark:text-gray-300">Abierto ahora</span>
+                    </div>
+
+                    <!-- Lista de Sucursales -->
+                    <div class="flex-1 overflow-y-auto no-scrollbar bg-gray-50 dark:bg-[#111]">
+                        
+                        <!-- Sucursal 1 (Cartagena) -->
+                        <div class="bg-white dark:bg-[#1a1a1a] p-6 border-b border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors">
+                            <h3 class="font-bold text-lg text-black dark:text-white mb-2">MOTOS TOP (ESCALLÓN VILLA)</h3>
+                            <div class="flex items-center gap-2 text-yellow-500 text-sm mb-3">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                                <span class="text-gray-500 dark:text-gray-400 font-normal">4,8 • 2.500 reseñas</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm text-motos-accent font-bold mb-2">
+                                <i class="fa-solid fa-clock"></i> Cierra a las 20:00 • Abre mañana a las 09:00
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-2">Barrio Escallón Villa, Calle 31 # 52-76 frente a la plaza de toros, Cartagena, Colombia.</p>
+                            <p class="text-black dark:text-white font-bold text-sm mb-4"><i class="fa-solid fa-phone mr-2"></i> +57 (5) 660-1234</p>
+                            
+                            <div class="flex gap-2 mt-4">
+                                <button class="flex-1 border border-gray-300 dark:border-gray-700 text-black dark:text-white bg-transparent hover:bg-gray-100 dark:hover:bg-gray-800 font-bold text-xs py-3 transition">
+                                    <i class="fa-solid fa-circle-info mr-1"></i> MÁS INFORMACIÓN
+                                </button>
+                                <a href="https://www.google.com/maps?cid=13736666660357665836" target="_blank" class="flex-1 bg-black dark:bg-motos-accent text-white font-bold text-xs py-3 text-center hover:bg-gray-800 dark:hover:bg-orange-600 transition">
+                                    <i class="fa-solid fa-route mr-1"></i> CÓMO LLEGAR
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Sucursal Dummy 2 -->
+                        <div class="bg-white dark:bg-[#1a1a1a] p-6 border-b border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors opacity-75">
+                            <h3 class="font-bold text-lg text-black dark:text-white mb-2">MOTOS TOP (BOCAGRANDE)</h3>
+                            <div class="flex items-center gap-2 text-yellow-500 text-sm mb-3">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i>
+                                <span class="text-gray-500 dark:text-gray-400 font-normal">4,1 • 850 reseñas</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm text-green-600 font-bold mb-2">
+                                <i class="fa-solid fa-door-open"></i> Abierto ahora
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">Av. San Martín # 10-15, Local 3, Cartagena, Colombia.</p>
+                            <div class="flex gap-2 mt-4">
+                                <button class="flex-1 border border-gray-300 dark:border-gray-700 text-black dark:text-white bg-transparent hover:bg-gray-100 dark:hover:bg-gray-800 font-bold text-xs py-3 transition">
+                                    <i class="fa-solid fa-circle-info mr-1"></i> MÁS INFORMACIÓN
+                                </button>
+                                <button class="flex-1 bg-black dark:bg-motos-accent text-white font-bold text-xs py-3 text-center hover:bg-gray-800 dark:hover:bg-orange-600 transition">
+                                    <i class="fa-solid fa-route mr-1"></i> CÓMO LLEGAR
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Mapa Derecha -->
+                <div class="w-full md:w-[60%] lg:w-[65%] h-[50vh] md:h-auto bg-gray-200 relative order-1 md:order-2">
+                    <iframe 
+                        src="https://www.google.com/maps?cid=13736666660357665836&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAMYASAF&hl=es&gl=CO&source=embed" 
+                        class="absolute inset-0 w-full h-full border-0" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-product" class="view-section hidden py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="text-xs md:text-sm font-bold text-motos-muted mb-6 uppercase tracking-wider flex gap-2 items-center flex-wrap" id="product-breadcrumb">
+                <a href="#" onclick="navigate('catalog')" class="hover:text-motos-accent transition">Catálogo</a>
+                <span>/</span>
+                <span id="breadcrumb-category">Categoría</span>
+                <span>/</span>
+                <span id="breadcrumb-brand" class="text-motos-text">Marca</span>
+            </nav>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="flex flex-col gap-4">
+                    <div class="bg-white dark:bg-gray-100 border border-motos-border rounded-xl p-4 flex items-center justify-center h-[300px] sm:h-[400px] md:h-[500px] relative group">
+                        <span class="absolute top-4 left-4 bg-red-600 text-white text-[10px] sm:text-xs font-bold px-2 py-1 rounded uppercase tracking-widest z-10 shadow-md">En Stock</span>
+                        <button onclick="toggleFavorite(this)" class="absolute top-4 right-4 w-10 h-10 sm:w-12 sm:h-12 bg-white border border-gray-300 rounded-full flex items-center justify-center text-lg sm:text-xl text-gray-400 hover:text-red-500 hover:border-red-500 transition-all shadow-lg z-10">
+                            <i class="fa-regular fa-heart"></i>
+                        </button>
+                        <img id="main-product-img" src="" alt="Producto" class="w-full h-full object-contain drop-shadow-2xl transition-transform duration-300 group-hover:scale-105">
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 sm:gap-4" id="product-thumbnails">
+                    </div>
+                </div>
+
+                <div class="flex flex-col">
+                    <div class="border-b border-motos-border pb-6 mb-6">
+                        <p id="product-brand" class="text-motos-accent font-bold tracking-widest uppercase mb-1 text-sm">MARCA</p>
+                        <h1 id="product-title" class="text-2xl sm:text-3xl md:text-4xl font-oswald font-bold uppercase text-motos-text leading-tight mb-4">Nombre del Producto</h1>
+                        
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="flex text-yellow-500 text-sm">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                            </div>
+                            <span class="text-motos-muted text-sm font-bold underline cursor-pointer">(124 Opiniones)</span>
+                        </div>
+
+                        <div class="flex items-end gap-4">
+                            <span id="product-price" class="text-4xl md:text-5xl font-oswald font-bold text-motos-text">$ 0</span>
+                        </div>
+                        <p class="text-green-500 font-bold mt-2 text-sm"><i class="fa-solid fa-truck-fast mr-1"></i> Envío Gratis a toda Colombia</p>
+                    </div>
+
+                    <div class="mb-8" id="sizes-container">
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-end mb-3 gap-2">
+                            <h3 class="font-bold text-motos-text uppercase text-sm">Selecciona una talla:</h3>
+                            <a href="#" class="text-motos-muted text-xs font-bold hover:text-motos-accent underline"><i class="fa-solid fa-ruler mr-1"></i>Guía de tallas</a>
+                        </div>
+                        <div class="grid grid-cols-4 sm:grid-cols-5 gap-2 sm:gap-3" id="product-sizes">
+                        </div>
+                        <p id="size-warning" class="text-red-500 text-sm font-bold mt-2 hidden transition-all"><i class="fa-solid fa-circle-exclamation mr-1"></i> Selecciona una talla para continuar.</p>
+                    </div>
+
+                    <div class="mb-8">
+                        <button id="btn-add-detail" onclick="addDetailToCart()" class="w-full bg-motos-accent hover:bg-motos-accentHover text-white font-oswald font-bold text-lg sm:text-xl py-4 rounded-xl uppercase tracking-wider transition-all shadow-[0_5px_20px_rgba(255,69,0,0.3)] hover:shadow-[0_8px_25px_rgba(255,69,0,0.5)] flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-cart-shopping"></i> Añadir a la Cesta
+                        </button>
+                    </div>
+
+                    <div class="bg-motos-bg border border-motos-border rounded-xl p-4 mb-6">
+                        <p class="text-xs font-bold text-motos-muted uppercase mb-3 text-center">Pagos 100% Seguros</p>
+                        <div class="flex justify-center gap-4 text-3xl text-motos-text opacity-70 flex-wrap">
+                            <i class="fa-brands fa-cc-visa"></i>
+                            <i class="fa-brands fa-cc-mastercard"></i>
+                            <i class="fa-brands fa-paypal"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold uppercase text-motos-text mb-2">Información del Producto</h3>
+                        <p id="product-desc" class="text-motos-muted text-sm leading-relaxed mb-4"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-cart" class="view-section hidden py-10 max-w-5xl mx-auto px-4">
+            <h2 class="text-2xl md:text-3xl font-oswald font-bold uppercase mb-8 border-b border-motos-border pb-4">Tu Cesta de Compra</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-10">
+                <div class="lg:col-span-2 bg-motos-card border border-motos-border rounded-xl p-4 sm:p-6" id="cart-items-container">
+                </div>
+                
+                <div class="bg-motos-card border border-motos-border rounded-xl p-6 h-fit lg:sticky top-24">
+                    <h3 class="font-bold text-lg uppercase border-b border-motos-border pb-3 mb-4">Resumen</h3>
+                    <div class="flex justify-between mb-3 text-motos-muted font-bold text-sm">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal">$ 0</span>
+                    </div>
+                    <div class="flex justify-between mb-4 text-green-500 font-bold text-sm">
+                        <span>Envío</span>
+                        <span>Gratis</span>
+                    </div>
+                    <div class="border-t border-motos-border pt-4 flex justify-between items-end mb-6">
+                        <span class="font-bold uppercase text-sm sm:text-base">Total</span>
+                        <span id="cart-total" class="font-oswald font-bold text-2xl sm:text-3xl text-motos-accent">$ 0</span>
+                    </div>
+                    <button id="btn-checkout" onclick="navigate('checkout')" class="w-full bg-motos-accent hover:bg-motos-accentHover text-white font-bold py-4 rounded uppercase transition-colors text-sm sm:text-base">Finalizar Compra</button>
+                    <p class="text-center text-xs text-motos-muted mt-4"><i class="fa-solid fa-lock mr-1"></i> Transacción cifrada segura</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-about" class="view-section hidden py-10 max-w-6xl mx-auto px-4">
+            <div class="text-center mb-10 md:mb-16 mt-4">
+                <span class="bg-motos-accent text-white font-bold px-3 py-1 rounded text-xs uppercase tracking-widest mb-4 inline-block shadow-md">Nosotros</span>
+                <h1 class="text-4xl md:text-6xl font-oswald font-bold uppercase mb-4 text-motos-text">¿Quiénes <span class="text-motos-accent">Somos?</span></h1>
+            </div>
+
+            <!-- Reseña Histórica -->
+            <div class="bg-motos-card border border-motos-border rounded-2xl p-6 sm:p-10 mb-12 shadow-lg relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-40 h-40 bg-motos-accent opacity-5 rounded-bl-full pointer-events-none transition-transform duration-500 group-hover:scale-110"></div>
+                <h2 class="font-oswald text-2xl md:text-3xl font-bold uppercase text-motos-text mb-6 flex items-center gap-3">
+                    <i class="fa-solid fa-clock-rotate-left text-motos-accent"></i> Reseña Histórica de Motos Top
+                </h2>
+                <div class="space-y-4 text-motos-muted text-sm sm:text-base leading-relaxed relative z-10">
+                    <p><strong class="text-motos-text">Motos Top</strong> fue fundada en <strong class="text-motos-text">enero de 2014</strong> con el propósito de suplir la carencia de tiendas especializadas en accesorios de lujo para motocicletas en nuestra ciudad. Está ubicada en el barrio <strong class="text-motos-text">Escallón Villa, calle 31 # 52-76 frente a la plaza de toros</strong>.</p>
+                    <p>Desde sus inicios, se propuso crear un nuevo modelo de negocio en <strong class="text-motos-text">Cartagena</strong>, marcando un hito importante en el sector. Sus valores fundamentales de <span class="text-motos-accent font-bold">honestidad, calidad y pasión</span> han sido la base de su éxito.</p>
+                    <p>Hoy en día, Motos Top se ha posicionado como la <span class="text-motos-accent font-bold text-lg">tienda número 1 en la costa</span>, destacándose por su excelencia y servicio al cliente.</p>
+                </div>
+            </div>
+
+            <!-- Misión y Visión (Grid) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
+                
+                <div class="bg-motos-card border border-motos-border rounded-2xl p-6 sm:p-8 hover:border-motos-accent transition-all duration-300 group shadow-md hover:shadow-xl hover:-translate-y-2">
+                    <div class="w-14 h-14 bg-motos-bg border border-motos-border rounded-full flex items-center justify-center text-2xl text-motos-accent mb-6 group-hover:scale-110 group-hover:bg-motos-accent group-hover:text-white transition-all shadow-sm">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <h3 class="font-oswald text-2xl font-bold uppercase text-motos-text mb-4">Misión</h3>
+                    <p class="text-motos-muted text-sm sm:text-base leading-relaxed">
+                        En <strong class="text-motos-text">MOTOS TOP</strong>, nos dedicamos a brindar a nuestros clientes soluciones integrales para sus motocicletas. Nos esforzamos por ofrecer la mejor selección de accesorios de lujo y repuestos especializados, combinando <strong class="text-motos-text">calidad, innovación y servicio excepcional</strong>. Nuestra misión es ser el <span class="text-motos-accent font-bold">destino preferido</span> para los aficionados a las motocicletas, superando sus expectativas y contribuyendo a su pasión por el mundo de las dos ruedas.
+                    </p>
+                </div>
+
+                <div class="bg-motos-card border border-motos-border rounded-2xl p-6 sm:p-8 hover:border-motos-accent transition-all duration-300 group shadow-md hover:shadow-xl hover:-translate-y-2">
+                    <div class="w-14 h-14 bg-motos-bg border border-motos-border rounded-full flex items-center justify-center text-2xl text-motos-accent mb-6 group-hover:scale-110 group-hover:bg-motos-accent group-hover:text-white transition-all shadow-sm">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <h3 class="font-oswald text-2xl font-bold uppercase text-motos-text mb-4">Visión</h3>
+                    <p class="text-motos-muted text-sm sm:text-base leading-relaxed">
+                        Ser reconocidos como <span class="text-motos-accent font-bold">líderes indiscutibles</span> en la industria de accesorios de lujo y repuestos para motocicletas, estableciendo un estándar de excelencia en <strong class="text-motos-text">calidad, innovación y servicio al cliente</strong>. Aspiramos a expandir nuestra presencia <strong class="text-motos-text">nacional e internacional</strong>, manteniendo siempre nuestro compromiso con la integridad, la responsabilidad social y el respeto por nuestro entorno.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="view-contact" class="view-section hidden py-10 max-w-6xl mx-auto px-4">
+            <div class="text-center mb-10 md:mb-16">
+                <h1 class="text-4xl md:text-6xl font-oswald font-bold uppercase mb-4 text-motos-text">Ponte en <span class="text-motos-accent">Contacto</span></h1>
+                <p class="text-base sm:text-xl text-motos-muted max-w-2xl mx-auto">¿Preguntas o sugerencias? Nuestro equipo experto está listo para acelerar tus soluciones.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="space-y-6">
+                    <div class="contact-card cursor-pointer" onclick="navigate('stores')">
+                        <div class="contact-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <h3 class="text-xl font-bold mb-2">Sede Central (Ver Mapa)</h3>
+                        <p class="text-motos-muted text-sm sm:text-base">Escallón Villa, Calle 31 # 52-76<br>Cartagena, Colombia</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div class="contact-card">
+                            <div class="text-motos-accent text-2xl mb-3"><i class="fa-solid fa-headset"></i></div>
+                            <h3 class="font-bold mb-1">Teléfono</h3>
+                            <p class="text-motos-muted text-sm">+57 (5) 660-1234</p>
+                        </div>
+                        <div class="contact-card">
+                            <div class="text-motos-accent text-2xl mb-3"><i class="fa-solid fa-envelope"></i></div>
+                            <h3 class="font-bold mb-1">Email</h3>
+                            <p class="text-motos-muted text-sm">info@motostop.co</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-motos-card border border-motos-border rounded-xl p-6 sm:p-8">
+                    <h3 class="font-bold text-xl sm:text-2xl uppercase mb-6 border-b border-motos-border pb-3">Envíanos un mensaje</h3>
+                    <form onsubmit="event.preventDefault(); showAlert('Enviado', 'Mensaje recibido. Te contactaremos pronto.'); this.reset();" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-motos-muted uppercase mb-1">Nombre</label>
+                                <input type="text" required class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-3 outline-none focus:border-motos-accent">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-motos-muted uppercase mb-1">Email</label>
+                                <input type="email" required class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-3 outline-none focus:border-motos-accent">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-motos-muted uppercase mb-1">Asunto</label>
+                            <input type="text" required class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-3 outline-none focus:border-motos-accent">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-motos-muted uppercase mb-1">Mensaje</label>
+                            <textarea rows="4" required class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-3 outline-none focus:border-motos-accent"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-motos-accent hover:bg-motos-accentHover text-white font-bold py-3 rounded uppercase transition-colors text-sm sm:text-base">Enviar Mensaje</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-checkout" class="view-section hidden py-10 max-w-6xl mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-oswald font-bold uppercase mb-2">Pago <span class="text-motos-accent">Seguro</span></h2>
+            <p class="text-motos-muted text-sm md:text-base mb-8 border-b border-motos-border pb-4">Completa tu compra con Stripe - La plataforma más segura</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-10">
+                <div class="lg:col-span-2">
+                    <div class="bg-motos-card border border-motos-border rounded-xl p-4 sm:p-8 shadow-lg" id="checkout-form-container">
+                        
+                        <div id="stripe-error-message" class="hidden bg-red-500/10 border-l-4 border-red-500 text-red-500 p-4 rounded mb-6 text-sm">
+                            <strong>Error:</strong> <span id="stripe-error-text"></span>
+                        </div>
+
+                        <div id="checkout-success" class="hidden text-center py-10 sm:py-16">
+                            <i class="fa-solid fa-circle-check text-green-500 text-6xl sm:text-7xl mb-6 drop-shadow-[0_0_15px_rgba(34,197,94,0.5)]"></i>
+                            <h3 class="text-3xl sm:text-4xl font-oswald font-bold uppercase mb-4 text-motos-text">¡Pago Completado!</h3>
+                            <p class="text-motos-muted mb-8 text-base sm:text-lg">Tu orden ha sido procesada y el rugido está en camino.</p>
+                            <div class="bg-motos-bg p-4 rounded-lg inline-block border border-motos-border mb-8 max-w-full overflow-hidden">
+                                <p class="text-xs sm:text-sm font-bold text-motos-muted uppercase">ID de Transacción</p>
+                                <p id="tx-id" class="text-lg sm:text-xl font-bold text-motos-accent tracking-widest break-all"></p>
+                            </div>
+                            <br>
+                            <button onclick="navigate('home'); cart=[]; updateCartCount();" class="w-full sm:w-auto bg-motos-accent hover:bg-motos-accentHover text-white px-8 py-3 rounded font-bold uppercase transition-colors shadow-lg">Volver al Inicio</button>
+                        </div>
+
+                        <form id="payment-form" onsubmit="processStripePayment(event)">
+                            <div class="mb-8">
+                                <h3 class="font-bold uppercase text-base sm:text-lg mb-4 text-motos-text border-b border-motos-border pb-2">Método de Pago</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="payment-method active">
+                                        <i class="fa-solid fa-credit-card text-2xl mb-2 text-motos-accent"></i><br>Tarjeta Crédito/Débito
+                                    </div>
+                                    <div class="payment-method opacity-50 cursor-not-allowed" title="Próximamente">
+                                        <i class="fa-solid fa-building-columns text-2xl mb-2"></i><br>Transferencia
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-8">
+                                <h3 class="font-bold uppercase text-base sm:text-lg mb-4 text-motos-text border-b border-motos-border pb-2">Datos Personales & Envío</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-motos-muted uppercase mb-1">Nombre Completo</label>
+                                        <input type="text" required placeholder="Ej: Angel Pérez" class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-3 outline-none focus:border-motos-accent transition-colors">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-motos-muted uppercase mb-1">Email</label>
+                                        <input type="email" required placeholder="correo@ejemplo.com" class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-3 outline-none focus:border-motos-accent transition-colors">
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-xs font-bold text-motos-muted uppercase mb-1">Dirección de Envío</label>
+                                    <input type="text" required placeholder="Carrera/Calle/Número y Ciudad" class="w-full bg-motos-bg border border-motos-border text-motos-text rounded p-3 outline-none focus:border-motos-accent transition-colors">
+                                </div>
+                            </div>
+
+                            <div class="mb-8">
+                                <h3 class="font-bold uppercase text-base sm:text-lg mb-4 text-motos-text border-b border-motos-border pb-2"><i class="fa-solid fa-lock text-motos-accent"></i> Tarjeta</h3>
+                                <p class="text-[10px] sm:text-xs text-motos-muted mb-3">Puedes usar la tarjeta de prueba Stripe: <span class="font-bold text-motos-text tracking-widest bg-motos-bg px-2 py-1 rounded border border-motos-border">4242 4242 4242 4242</span></p>
+                                <div id="card-element" class="w-full transition-colors bg-motos-bg p-4 rounded border border-motos-border"></div>
+                            </div>
+
+                            <button type="submit" id="btn-submit-payment" class="w-full bg-motos-accent hover:bg-motos-accentHover text-white font-oswald text-lg sm:text-xl font-bold py-4 rounded uppercase transition-colors shadow-lg flex justify-center items-center gap-2">
+                                <i class="fa-solid fa-shield-check"></i> Pagar Seguro
+                            </button>
+                            
+                            <div class="mt-6 text-center">
+                                <p class="text-xs text-motos-muted mb-2">Pagos cifrados bajo nivel bancario PCI-DSS por</p>
+                                <div class="text-2xl font-bold text-[#635BFF]"><i class="fa-brands fa-stripe"></i> stripe</div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="bg-motos-card border border-motos-border rounded-xl p-4 sm:p-6 h-fit lg:sticky top-24 shadow-lg">
+                    <h3 class="font-bold text-base sm:text-lg uppercase border-b border-motos-border pb-3 mb-4">Resumen del Pedido</h3>
+                    
+                    <div id="checkout-order-summary" class="mb-6 space-y-4 max-h-60 overflow-y-auto pr-2">
+                    </div>
+                    
+                    <div class="border-t border-motos-border pt-4 space-y-3 mb-6">
+                        <div class="flex justify-between text-sm text-motos-muted">
+                            <span>Subtotal</span>
+                            <span id="checkout-subtotal" class="font-bold text-motos-text"></span>
+                        </div>
+                        <div class="flex justify-between text-sm text-motos-muted">
+                            <span>Envío</span>
+                            <span class="text-green-500 font-bold">GRATIS</span>
+                        </div>
+                        <div class="flex justify-between items-end pt-3 border-t border-motos-border">
+                            <span class="font-bold text-sm uppercase">Total</span>
+                            <span id="checkout-total" class="font-oswald font-bold text-2xl sm:text-3xl text-motos-accent">$ 0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-500/10 border-l-4 border-green-500 p-3 rounded text-xs sm:text-sm text-gray-400">
+                        <p class="flex items-center gap-2"><i class="fa-solid fa-truck-fast text-green-500"></i> Envío rápido a toda Colombia.</p>
+                        <p class="flex items-center gap-2 mt-1"><i class="fa-solid fa-award text-green-500"></i> Garantía oficial de fábrica.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-12 md:py-20 bg-black text-white border-t border-gray-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 md:gap-12 mb-12 md:mb-16">
+                <!-- Empresa -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 flex items-center gap-2">
+                        <i class="fas fa-motorcycle text-orange-500"></i> MOTOS TOP
+                    </h4>
+                    <p class="text-gray-400 mb-6 text-sm">Pasión, velocidad y excelencia en cada máquina.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 hover:bg-orange-500 flex items-center justify-center transition"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 hover:bg-orange-500 flex items-center justify-center transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 hover:bg-orange-500 flex items-center justify-center transition"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <!-- Links (Actualizados a Catálogo Filtrado) -->
+                <div>
+                    <h5 class="text-sm font-bold uppercase tracking-wider mb-6">Productos</h5>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#" onclick="navigate('catalog', 'Casco')" class="footer-link">Cascos</a></li>
+                        <li><a href="#" onclick="navigate('catalog', 'Indumentaria')" class="footer-link">Indumentaria Top</a></li>
+                        <li><a href="#" onclick="navigate('catalog', 'Repuesto')" class="footer-link">Repuestos</a></li>
+                        <li><a href="#" onclick="navigate('catalog', 'Accesorio')" class="footer-link">Accesorios de Moto</a></li>
+                        <li><a href="#" onclick="navigate('catalog', 'Mantenimiento')" class="footer-link">Mantenimiento</a></li>
+                    </ul>
+                </div>
+                <!-- Empresa -->
+                <div>
+                    <h5 class="text-sm font-bold uppercase tracking-wider mb-6">Empresa</h5>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#" onclick="navigate('about')" class="footer-link">Sobre Nosotros</a></li>
+                        <li><a href="#" onclick="navigate('stores')" class="footer-link">Ubicar Tiendas</a></li>
+                        <li><a href="#" class="footer-link">Términos Servicio</a></li>
+                        <li><a href="#" onclick="navigate('contact')" class="footer-link">Contáctanos</a></li>
+                    </ul>
+                </div>
+                <!-- Contacto -->
+                <div>
+                    <h5 class="text-sm font-bold uppercase tracking-wider mb-6">Contacto</h5>
+                    <ul class="space-y-3 text-gray-400 text-sm border-l-2 border-gray-800 pl-4 md:border-none md:pl-0">
+                        <li class="flex items-center gap-2"><i class="fas fa-phone text-orange-500 w-4"></i> +57 (5) 660-1234</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-envelope text-orange-500 w-4"></i> info@motostop.co</li>
+                        <li class="flex items-center gap-2 cursor-pointer hover:text-white transition" onclick="navigate('stores')"><i class="fas fa-map-marker-alt text-orange-500 w-4"></i> Cartagena, Bolívar, CO</li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Bottom Footer -->
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-500 text-xs sm:text-sm">
+                <p>&copy; 2026 MOTOS TOP. Todos los derechos reservados. Hecho con <span class="text-orange-500">❤️</span> y adrenalina.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Chatbot IA RESPONSIVE -->
+    <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
+        <div id="chat-window" class="hidden w-[calc(100vw-2rem)] sm:w-96 bg-motos-card border border-motos-border rounded-xl shadow-2xl overflow-hidden flex flex-col mb-4 max-h-[70vh]">
+            <div class="bg-gradient-to-r from-motos-accent to-[#ff6b2e] p-3 sm:p-4 flex justify-between items-center text-white shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 rounded-full flex items-center justify-center text-lg sm:text-xl">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold leading-tight text-sm sm:text-base">MOTOS BOT IA</h3>
+                        <div class="text-[9px] sm:text-[10px] font-bold tracking-wide flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-green-400"></span> EN LÍNEA</div>
+                    </div>
+                </div>
+                <button onclick="toggleChat()" class="hover:bg-white/20 w-8 h-8 rounded-full transition-colors flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div id="chatMessages" class="flex-1 p-3 sm:p-4 overflow-y-auto bg-motos-bg flex flex-col gap-4 text-xs sm:text-sm scroll-smooth min-h-[250px]">
+                <div class="flex gap-2 w-full">
+                    <div class="bg-motos-card border border-motos-border p-3 rounded-xl rounded-tl-none max-w-[85%] text-motos-text shadow-sm relative">
+                        👋 ¡Hola! Soy el asistente IA de MOTOS TOP. Puedo ayudarte a encontrar el repuesto exacto, asesorarte sobre cascos o guiarte en tu compra.
+                        <div class="text-[9px] sm:text-[10px] text-motos-muted text-right mt-1">Ahora</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-motos-card border-t border-motos-border shrink-0">
+                <div class="flex gap-2 p-2 overflow-x-auto hide-scroll" style="scrollbar-width: none;">
+                    <button onclick="document.getElementById('chatInput').value='¿Tienen cascos integrales?'; sendChatMessage();" class="whitespace-nowrap px-3 py-1 sm:py-1.5 bg-motos-bg border border-motos-border text-motos-accent text-[10px] sm:text-xs font-bold rounded-full hover:bg-motos-accent hover:text-white transition-colors">Ver Cascos</button>
+                    <button onclick="document.getElementById('chatInput').value='¿Cuánto vale el envío?'; sendChatMessage();" class="whitespace-nowrap px-3 py-1 sm:py-1.5 bg-motos-bg border border-motos-border text-motos-accent text-[10px] sm:text-xs font-bold rounded-full hover:bg-motos-accent hover:text-white transition-colors">Envíos</button>
+                </div>
+                <div class="p-2 sm:p-3 flex gap-2">
+                    <input type="text" id="chatInput" onkeypress="if(event.key==='Enter') sendChatMessage()" placeholder="Escribe tu duda aquí..." class="w-full bg-motos-bg border border-motos-border rounded-lg px-3 py-2 outline-none text-motos-text text-xs sm:text-sm transition-colors focus:border-motos-accent">
+                    <button onclick="sendChatMessage()" class="bg-motos-accent hover:bg-motos-accentHover text-white w-10 h-10 shrink-0 rounded-lg flex items-center justify-center transition-transform hover:-translate-y-1"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+        <button onclick="toggleChat()" class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-tr from-motos-accent to-[#ff6b2e] text-white rounded-full flex items-center justify-center text-2xl sm:text-3xl shadow-[0_10px_25px_rgba(255,69,0,0.5)] hover:scale-110 transition-all border-2 border-white/20">
+            <i class="fa-solid fa-robot"></i>
+        </button>
+    </div>
+
+    <!-- Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    
+    <script>
+        const MARCAS = ['Nolan', 'Shark', 'AGV', 'Edge', 'Shoei', 'Yamaha', 'Honda'];
+        const CATEGORIAS = ['Casco', 'Repuesto', 'Accesorio', 'Indumentaria', 'Mantenimiento'];
+        
+        const REAL_IMAGES = [
+            'Casco Edge.webp', 'casco hro.webp', 'casco ich .webp',
+            'Maletero.webp', 'CASCO15.png.webp', 'Casco.webp'
+        ];
+        
+        const ALL_PRODUCTS = [];
+
+        let idCounter = 1;
+        for(let i=0; i<32; i++) {
+            let cat = CATEGORIAS[Math.floor(Math.random() * CATEGORIAS.length)];
+            let brand = MARCAS[Math.floor(Math.random() * MARCAS.length)];
+            let priceBase = cat === 'Casco' ? 800000 : (cat === 'Repuesto' ? 150000 : (cat === 'Indumentaria' ? 250000 : 50000));
+            let price = priceBase + Math.floor(Math.random() * 500000);
+            
+            let name = "";
+            let sizes = null;
+            if(cat === 'Casco') {
+                name = `${brand} Racing Ultra ${i+1}`;
+                sizes = ['S', 'M', 'L', 'XL', 'XXL'];
+            } else if (cat === 'Repuesto') {
+                name = `Filtro/Pastillas ${brand} Pro`;
+            } else if (cat === 'Indumentaria') {
+                name = `Chaqueta/Impermeable ${brand} Moto`;
+                sizes = ['S', 'M', 'L', 'XL'];
+            } else if (cat === 'Mantenimiento') {
+                name = `Aceite/Lubricante ${brand} 4T`;
+            } else {
+                name = `Guantes/Intercom ${brand} X${i}`;
+                sizes = ['M', 'L', 'XL'];
+            }
+
+            const imgIndex = i % REAL_IMAGES.length;
+            const productImage = REAL_IMAGES[imgIndex];
+            
+            ALL_PRODUCTS.push({
+                id: idCounter++,
+                category: cat,
+                brand: brand,
+                name: name,
+                price: price,
+                sizes: sizes,
+                desc: `El ${name} de ${brand} representa la cima en tecnología para tu moto. Diseñado bajo estrictos estándares de calidad. Ideal para pilotos exigentes que buscan rendimiento y seguridad.`,
+                images: [ productImage, productImage, productImage, productImage ]
+            });
+        }
+
+        let currentCategory = 'Todos';
+        let currentBrand = 'Todos';
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function navigate(view, filterCat = null) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            window.scrollTo(0, 0);
+
+            if (view === 'home') {
+                document.getElementById('view-home').classList.remove('hidden');
+            } 
+            else if (view === 'catalog') {
+                document.getElementById('view-catalog').classList.remove('hidden');
+                if(filterCat) {
+                    document.querySelectorAll('input[name="cat"]').forEach(radio => {
+                        if(radio.nextSibling.textContent.trim().includes(filterCat)) radio.checked = true;
+                    });
+                    filterCatalog(filterCat, 'Todos');
+                } else {
+                    document.querySelector('input[name="cat"][checked]').checked = true;
+                    filterCatalog('Todos', 'Todos');
+                }
+            }
+            else if (view === 'stores') {
+                document.getElementById('view-stores').classList.remove('hidden');
+            }
+            else if (view === 'cart') {
+                document.getElementById('view-cart').classList.remove('hidden');
+                renderCartView();
+            }
+            else if (view === 'checkout') {
+                document.getElementById('view-checkout').classList.remove('hidden');
+                renderCheckoutView();
+                if(!stripeInitialized) initStripe();
+            }
+            else if (view === 'product') {
+                document.getElementById('view-product').classList.remove('hidden');
+            }
+            else if (view === 'about') {
+                document.getElementById('view-about').classList.remove('hidden');
+            }
+            else if (view === 'contact') {
+                document.getElementById('view-contact').classList.remove('hidden');
+            }
+        }
+
+        function formatPrice(num) { return num.toLocaleString('es-CO'); }
+
+        function createProductCard(product) {
+            const isHotDeal = Math.random() > 0.5;
+            return `
+                <div class="flex flex-col sm:flex-row bg-white dark:bg-motos-card border border-motos-border p-4 gap-4 sm:gap-6 items-center relative group">
+                    <button onclick="event.stopPropagation(); toggleFavorite(this)" class="absolute top-4 right-4 sm:top-auto sm:bottom-4 sm:right-4 text-2xl text-gray-300 dark:text-gray-600 hover:text-red-500 transition-colors z-20" title="Añadir a favoritos">
+                        <i class="fa-regular fa-heart"></i>
+                    </button>
+                    <div class="w-full sm:w-40 md:w-48 h-48 flex-shrink-0 flex items-center justify-center bg-white rounded border border-gray-200 cursor-pointer overflow-hidden p-2" onclick="openProduct(${product.id})">
+                        <img src="${product.images[0]}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="flex-1 flex flex-col justify-center cursor-pointer w-full text-center sm:text-left" onclick="openProduct(${product.id})">
+                        <p class="text-[10px] sm:text-xs font-bold uppercase text-motos-muted mb-1">${product.category} ${product.brand}</p>
+                        <h3 class="text-base sm:text-lg font-bold text-motos-text leading-tight mb-2 uppercase hover:text-motos-accent transition-colors">${product.name}</h3>
+                        ${isHotDeal ? `<div class="mb-2"><span class="text-[9px] sm:text-[10px] font-bold text-motos-accent bg-motos-accent/10 px-2 py-1 rounded">HOT DEALS -20%</span></div>` : ''}
+                        <div class="flex justify-center sm:justify-start text-red-600 text-xs mb-3">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                        </div>
+                        <p class="text-xs sm:text-sm text-motos-muted line-clamp-3 hidden sm:block">${product.desc}</p>
+                    </div>
+                    <div class="w-full sm:w-40 md:w-48 flex flex-col items-center sm:items-end justify-center text-center sm:text-right border-t sm:border-t-0 sm:border-l border-motos-border pt-4 sm:pt-0 sm:pl-4 md:pl-6 mt-2 sm:mt-0">
+                        <span class="text-xl sm:text-2xl font-bold text-motos-text mb-4">$ ${formatPrice(product.price)}</span>
+                        <button onclick="openProduct(${product.id})" class="w-full border-2 border-green-600 text-green-600 font-bold text-xs sm:text-sm uppercase py-3 sm:py-2 hover:bg-green-600 hover:text-white transition-colors rounded sm:rounded-none">
+                            Ver Producto
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBrandFilters() {
+            const container = document.getElementById('brand-filters');
+            let html = `<button onclick="filterCatalog(currentCategory, 'Todos')" class="${currentBrand === 'Todos' ? 'bg-motos-accent text-white border-motos-accent' : 'bg-motos-bg text-motos-muted border-motos-border'} border px-3 py-1 rounded text-xs font-bold transition">Todos</button>`;
+            
+            MARCAS.forEach(brand => {
+                const isActive = currentBrand === brand;
+                html += `<button onclick="filterCatalog(currentCategory, '${brand}')" class="${isActive ? 'bg-motos-accent text-white border-motos-accent' : 'bg-motos-bg text-motos-muted border-motos-border hover:border-motos-accent hover:text-motos-accent'} border px-3 py-1 rounded text-xs font-bold transition">${brand}</button>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function filterCatalog(category, brand) {
+            currentCategory = category;
+            currentBrand = brand;
+            renderBrandFilters();
+
+            const grid = document.getElementById('massive-grid');
+            let filtered = ALL_PRODUCTS;
+
+            if (category !== 'Todos') filtered = filtered.filter(p => p.category === category);
+            if (brand !== 'Todos') filtered = filtered.filter(p => p.brand === brand);
+
+            document.getElementById('product-count').innerText = filtered.length;
+            
+            grid.innerHTML = '';
+            if(filtered.length === 0) {
+                grid.innerHTML = `<p class="col-span-full text-center text-motos-muted py-10 border border-motos-border bg-motos-card">No se encontraron productos.</p>`;
+                return;
+            }
+            filtered.forEach(p => grid.innerHTML += createProductCard(p));
+        }
+
+        let currentProduct = null;
+        let selectedSize = null;
+
+        function openProduct(id) {
+            currentProduct = ALL_PRODUCTS.find(p => p.id === id);
+            selectedSize = null;
+            document.getElementById('size-warning').classList.add('hidden');
+            
+            document.getElementById('breadcrumb-category').innerText = currentProduct.category;
+            document.getElementById('breadcrumb-brand').innerText = currentProduct.brand;
+            document.getElementById('product-title').innerText = currentProduct.name;
+            document.getElementById('product-brand').innerText = currentProduct.brand;
+            document.getElementById('product-price').innerText = `$ ${formatPrice(currentProduct.price)}`;
+            document.getElementById('product-desc').innerText = currentProduct.desc;
+            
+            document.getElementById('main-product-img').src = currentProduct.images[0];
+            const thumbs = document.getElementById('product-thumbnails');
+            thumbs.innerHTML = '';
+            currentProduct.images.forEach(img => {
+                thumbs.innerHTML += `
+                    <div class="h-16 md:h-20 bg-white border border-gray-200 rounded-lg p-1 md:p-2 cursor-pointer hover:border-motos-accent" onclick="document.getElementById('main-product-img').src='${img}'">
+                        <img src="${img}" class="w-full h-full object-contain">
+                    </div>`;
+            });
+
+            const sizesDiv = document.getElementById('sizes-container');
+            const sizesGrid = document.getElementById('product-sizes');
+            if(currentProduct.sizes) {
+                sizesDiv.classList.remove('hidden');
+                sizesGrid.innerHTML = '';
+                currentProduct.sizes.forEach(size => {
+                    sizesGrid.innerHTML += `
+                        <button onclick="selectSize(this, '${size}')" class="size-btn border border-motos-border bg-motos-card text-motos-text hover:border-motos-accent hover:text-motos-accent py-2 sm:py-3 rounded font-bold text-xs sm:text-sm transition">
+                            ${size}
+                        </button>`;
+                });
+            } else {
+                sizesDiv.classList.add('hidden');
+            }
+
+            navigate('product');
+        }
+
+        function selectSize(btn, size) {
+            selectedSize = size;
+            document.getElementById('size-warning').classList.add('hidden');
+            document.querySelectorAll('.size-btn').forEach(b => {
+                b.classList.remove('bg-motos-accent', 'text-white', 'border-motos-accent');
+                b.classList.add('bg-motos-card', 'text-motos-text', 'border-motos-border');
+            });
+            btn.classList.replace('bg-motos-card', 'bg-motos-accent');
+            btn.classList.replace('text-motos-text', 'text-white');
+            btn.classList.replace('border-motos-border', 'border-motos-accent');
+        }
+
+        let cart = [];
+        let stripeInitialized = false;
+        let stripe, cardElement;
+
+        function addDetailToCart() {
+            if(currentProduct.sizes && !selectedSize) {
+                document.getElementById('size-warning').classList.remove('hidden');
+                const panel = document.getElementById('sizes-container');
+                panel.classList.add('animate-pulse');
+                setTimeout(() => panel.classList.remove('animate-pulse'), 500);
+                return;
+            }
+
+            const existingItem = cart.find(item => item.id === currentProduct.id && item.cartSize === selectedSize);
+            
+            if (existingItem) existingItem.quantity += 1;
+            else cart.push({ ...currentProduct, cartSize: selectedSize, cartId: Date.now(), quantity: 1 });
+            
+            updateCartCount();
+            showAlert('¡Añadido!', `${currentProduct.name} a la cesta.`, 'fa-circle-check', 'text-green-500');
+            
+            const btn = document.getElementById('btn-add-detail');
+            const orig = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-check"></i> ¡EN LA CESTA!`;
+            btn.classList.replace('bg-motos-accent', 'bg-green-600');
+            setTimeout(() => {
+                btn.innerHTML = orig;
+                btn.classList.replace('bg-green-600', 'bg-motos-accent');
+            }, 2000);
+        }
+
+        function updateCartCount() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').innerText = totalItems;
+        }
+
+        function renderCartView() {
+            const container = document.getElementById('cart-items-container');
+            let total = 0;
+            
+            if(cart.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-motos-muted font-bold"><i class="fa-solid fa-bag-shopping text-4xl mb-3"></i><br>Tu cesta está vacía.</div>`;
+                document.getElementById('cart-subtotal').innerText = '$ 0';
+                document.getElementById('cart-total').innerText = '$ 0';
+                document.getElementById('btn-checkout').disabled = true;
+                return;
+            }
+
+            document.getElementById('btn-checkout').disabled = false;
+            let html = '<div class="space-y-6">';
+            cart.forEach((item, index) => {
+                total += (item.price * item.quantity);
+                const sizeTag = item.cartSize ? `<span class="bg-motos-bg px-2 py-1 rounded text-[10px] font-bold text-motos-accent border border-motos-border mt-1 inline-block">Talla: ${item.cartSize}</span>` : '';
+                html += `
+                    <div class="flex flex-col sm:flex-row items-center sm:justify-between border-b border-motos-border pb-4 gap-4">
+                        <div class="flex items-center gap-4 w-full sm:w-auto">
+                            <img src="${item.images[0]}" class="w-20 h-20 bg-white rounded border border-gray-200 object-contain p-1 flex-shrink-0">
+                            <div class="flex-1">
+                                <h4 class="font-bold text-sm sm:text-base leading-tight">${item.name}</h4>
+                                <span class="text-[10px] sm:text-xs text-motos-muted uppercase">${item.brand}</span><br>
+                                ${sizeTag}
+                            </div>
+                        </div>
+                        <div class="flex w-full sm:w-auto justify-between sm:justify-end gap-4 items-center mt-2 sm:mt-0">
+                            <div class="flex items-center border border-motos-border rounded bg-motos-bg">
+                                <button onclick="updateQuantity(${index}, -1)" class="px-3 py-1 sm:py-2 text-motos-text hover:text-motos-accent transition-colors">-</button>
+                                <span class="px-2 text-sm font-bold w-6 text-center">${item.quantity}</span>
+                                <button onclick="updateQuantity(${index}, 1)" class="px-3 py-1 sm:py-2 text-motos-text hover:text-motos-accent transition-colors">+</button>
+                            </div>
+                            <span class="font-bold text-motos-accent w-24 text-right">$ ${formatPrice(item.price * item.quantity)}</span>
+                            <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-400 p-2"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>`;
+            });
+            container.innerHTML = html + '</div>';
+            document.getElementById('cart-subtotal').innerText = `$ ${formatPrice(total)}`;
+            document.getElementById('cart-total').innerText = `$ ${formatPrice(total)}`;
+        }
+
+        function updateQuantity(index, change) {
+            if(cart[index].quantity + change > 0) cart[index].quantity += change;
+            else cart.splice(index, 1);
+            updateCartCount();
+            renderCartView();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartCount();
+            renderCartView();
+        }
+
+        function initStripe() {
+            try {
+                stripe = Stripe('pk_test_51234567890abcdefghij'); 
+                const elements = stripe.elements();
+                const isDark = document.documentElement.classList.contains('dark');
+                
+                cardElement = elements.create('card', {
+                    style: {
+                        base: {
+                            color: isDark ? '#ffffff' : '#111827',
+                            fontFamily: '"Roboto", sans-serif',
+                            fontSize: '16px',
+                            '::placeholder': { color: isDark ? '#9ca3af' : '#6b7280' }
+                        },
+                        invalid: { color: '#ef4444' }
+                    }
+                });
+
+                cardElement.mount('#card-element');
+                cardElement.addEventListener('change', (event) => {
+                    const displayError = document.getElementById('stripe-error-message');
+                    const errorText = document.getElementById('stripe-error-text');
+                    if (event.error) {
+                        displayError.classList.remove('hidden');
+                        errorText.textContent = event.error.message;
+                    } else {
+                        displayError.classList.add('hidden');
+                    }
+                });
+                stripeInitialized = true;
+            } catch(e) {
+                console.warn("Stripe JS falló al cargar, trabajando en modo mock.");
+            }
+        }
+
+        function renderCheckoutView() {
+            const summaryContainer = document.getElementById('checkout-order-summary');
+            let total = 0;
+            let html = '';
+            
+            cart.forEach(item => {
+                const sub = item.price * item.quantity;
+                total += sub;
+                html += `
+                    <div class="flex items-center gap-3 pb-3 border-b border-motos-border/50 last:border-0 last:pb-0">
+                        <img src="${item.images[0]}" class="w-10 h-10 md:w-12 md:h-12 rounded bg-white object-contain border border-gray-200 p-1 flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs sm:text-sm font-bold text-motos-text truncate">${item.name}</p>
+                            <p class="text-[10px] sm:text-xs text-motos-muted">Cant: ${item.quantity} ${item.cartSize ? `| Talla: ${item.cartSize}` : ''}</p>
+                        </div>
+                        <div class="font-bold text-motos-accent text-sm md:text-base whitespace-nowrap">$ ${formatPrice(sub)}</div>
+                    </div>
+                `;
+            });
+            
+            summaryContainer.innerHTML = html;
+            document.getElementById('checkout-subtotal').innerText = `$ ${formatPrice(total)}`;
+            document.getElementById('checkout-total').innerText = `$ ${formatPrice(total)}`;
+            
+            document.getElementById('payment-form').style.display = 'block';
+            document.getElementById('checkout-success').classList.add('hidden');
+            document.getElementById('btn-submit-payment').disabled = false;
+            document.getElementById('btn-submit-payment').innerHTML = '<i class="fa-solid fa-shield-check"></i> Pagar Seguro';
+        }
+
+        function processStripePayment(e) {
+            e.preventDefault();
+            if(cart.length === 0) {
+                showAlert('Error', 'Tu cesta está vacía.', 'fa-circle-exclamation', 'text-red-500');
+                return;
+            }
+            
+            const btn = document.getElementById('btn-submit-payment');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Contactando banco...';
+            
+            setTimeout(() => {
+                document.getElementById('payment-form').style.display = 'none';
+                document.getElementById('checkout-success').classList.remove('hidden');
+                document.getElementById('tx-id').innerText = 'TOP-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 2500);
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            if (document.getElementById('view-checkout').classList.contains('hidden') === false) {
+                document.getElementById('card-element').innerHTML = '';
+                stripeInitialized = false;
+                initStripe();
+            }
+        }
+
+        function toggleFavorite(btn) {
+            const icon = btn.querySelector('i');
+            if (icon.classList.contains('fa-regular')) {
+                icon.classList.replace('fa-regular', 'fa-solid');
+                btn.classList.add('text-red-500');
+                btn.classList.remove('text-gray-300', 'text-gray-400', 'text-gray-600');
+                showAlert('Guardado', 'Añadido a favoritos.', 'fa-heart', 'text-red-500');
+            } else {
+                icon.classList.replace('fa-solid', 'fa-regular');
+                btn.classList.remove('text-red-500');
+                btn.classList.add('text-gray-400');
+                showAlert('Eliminado', 'Quitado de favoritos.', 'fa-heart-crack', 'text-gray-500');
+            }
+        }
+
+        function toggleChat() {
+            const win = document.getElementById('chat-window');
+            win.classList.toggle('hidden');
+        }
+
+        const knowledgeBase = {
+            motos: { keys: ['moto', 'cilindr', 'deportiva', 'yamaha', 'honda'], res: 'Contamos con deportivas, crucero y adventure. ¿Buscas alguna cilindrada en específico?' },
+            repuestos: { keys: ['repuesto', 'filtro', 'freno', 'pastilla', 'cadena'], res: 'Ofrecemos repuestos originales premium. ¿Para qué marca de moto necesitas?' },
+            accesorios: { keys: ['casco', 'chaqueta', 'guante', 'intercomunicador'], res: 'Tenemos cascos certificados y toda la indumentaria necesaria para tu seguridad.' },
+            envio: { keys: ['envio', 'tiempo', 'domicilio', 'llega'], res: 'Los envíos son GRATIS a toda Colombia. Las entregas se realizan entre 3 y 5 días hábiles.' },
+            precio: { keys: ['precio', 'costo', 'vale', 'descuento'], res: 'Nuestros precios varían. Actualmente tenemos liquidaciones de hasta -40%. ¡Aprovecha el catálogo!' }
+        };
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatMessages = document.getElementById('chatMessages');
+            const time = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+            
+            chatMessages.innerHTML += `
+                <div class="flex justify-end w-full">
+                    <div class="bg-gradient-to-r from-motos-accent to-[#ff6b2e] p-3 rounded-xl rounded-tr-none max-w-[85%] text-white shadow-sm relative">
+                        ${message}
+                        <div class="text-[9px] sm:text-[10px] text-white/70 text-right mt-1">${time}</div>
+                    </div>
+                </div>
+            `;
+            input.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            const typingId = 'typing-' + Date.now();
+            chatMessages.innerHTML += `
+                <div id="${typingId}" class="flex gap-2 w-full mt-2">
+                    <div class="bg-motos-card border border-motos-border p-3 rounded-xl rounded-tl-none shadow-sm flex items-center gap-1 h-[30px] sm:h-[40px]">
+                        <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+                    </div>
+                </div>
+            `;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            setTimeout(() => {
+                document.getElementById(typingId).remove();
+                
+                let response = 'Esa es una excelente pregunta. Te invito a navegar por nuestro "Catálogo" para ver todas nuestras ofertas.';
+                const lowerMsg = message.toLowerCase();
+                
+                for (const cat in knowledgeBase) {
+                    if (knowledgeBase[cat].keys.some(k => lowerMsg.includes(k))) {
+                        response = knowledgeBase[cat].res;
+                        break;
+                    }
+                }
+                
+                if (lowerMsg.includes('hola') || lowerMsg.includes('buenas')) response = '¡Hola de nuevo! Qué gusto saludarte. ¿En qué te asesoro hoy?';
+                else if (lowerMsg.includes('gracias')) response = '¡Con todo el gusto! Acelera con cuidado y aquí estoy si necesitas algo más. 🏍️';
+
+                chatMessages.innerHTML += `
+                    <div class="flex gap-2 w-full mt-2">
+                        <div class="bg-motos-card border border-motos-border p-3 rounded-xl rounded-tl-none max-w-[85%] text-motos-text shadow-sm relative">
+                            ${response}
+                            <div class="text-[9px] sm:text-[10px] text-motos-muted text-right mt-1">${time}</div>
+                        </div>
+                    </div>
+                `;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1000 + Math.random() * 1000);
+        }
+
+        function showAlert(title, desc, icon = 'fa-circle-check', colorClass = 'text-green-500', autoHide = true) {
+            const alertBox = document.getElementById('custom-alert');
+            const iconEl = document.getElementById('alert-icon');
+            
+            iconEl.className = `fa-solid ${icon} ${colorClass} text-xl sm:text-2xl`;
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-desc').innerText = desc;
+            
+            alertBox.classList.add('show');
+            if(autoHide) setTimeout(() => alertBox.classList.remove('show'), 3000);
+        }
+
+        window.onload = function() {
+            new Swiper(".swiper-hero", {
+                loop: true, effect: "fade", autoplay: { delay: 5000, disableOnInteraction: false },
+                pagination: { el: ".swiper-pagination", clickable: true },
+                navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+            });
+
+            const featGrid = document.getElementById('featured-grid');
+            for(let i=0; i<4; i++) { 
+                let p = ALL_PRODUCTS[i];
+                featGrid.innerHTML += `
+                <div class="bg-motos-card border border-motos-border rounded-xl overflow-hidden relative flex flex-col group cursor-pointer hover:shadow-[0_0_15px_rgba(255,69,0,0.2)] transition-all transform hover:-translate-y-1" onclick="openProduct(${p.id})">
+                    <div class="relative h-48 sm:h-56 overflow-hidden bg-white p-4 flex justify-center items-center">
+                        <img src="${p.images[0]}" class="w-full h-full object-contain drop-shadow-xl group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-4 flex flex-col flex-grow text-center sm:text-left">
+                        <p class="text-motos-muted text-[10px] sm:text-xs font-bold uppercase mb-1 tracking-wider">${p.category}</p>
+                        <h3 class="text-sm sm:text-base font-bold text-motos-text mb-2 leading-tight flex-grow group-hover:text-motos-accent transition-colors">${p.name}</h3>
+                        <div class="mt-2"><span class="text-lg sm:text-xl font-oswald font-bold text-motos-accent">$ ${formatPrice(p.price)}</span></div>
+                    </div>
+                </div>`;
+            }
+            
+            filterCatalog('Todos', 'Todos');
+        }
+    </script>
+</body>
+</html>
